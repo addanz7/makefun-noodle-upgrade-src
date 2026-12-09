@@ -15,6 +15,8 @@ MAX_CHARS = 180
 
 def main():
     entry_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "entry.txt")
+    if not os.path.isfile(entry_path):
+        raise SystemExit("entry.txt not found next to main.py")
     with open(entry_path, encoding="utf-8") as f:
         text = f.read().strip()
     if not text:
@@ -23,6 +25,8 @@ def main():
         raise SystemExit(f"entry is {len(text)} characters, over the {MAX_CHARS} limit")
     if "\n" in text:
         raise SystemExit("entry must be a single line")
+    if any(ord(ch) < 32 and ch not in "\n\t\r" for ch in text):
+        raise SystemExit("entry contains control characters")
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     out_path = os.path.join(out_dir, "entry.txt")
